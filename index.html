@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Brainfuck Interpreter</title>
+    <style>
+        body { font-family: monospace; margin: 20px; background: #f9f9f9; }
+        textarea { width: 100%; height: 200px; font-family: monospace; }
+        button { padding: 10px 20px; font-size: 16px; margin: 10px 0; }
+        pre { background: white; padding: 15px; border: 1px solid #ddd; min-height: 50px; }
+    </style>
+</head>
+<body>
+<h1>Brainfuck Interpreter</h1>
+<p>Paste code → Run. Clean output, no extra symbols.</p>
+<textarea id="code">++++++++[>++++[>++>+++>+++>+<<<<-]>+>+>->>+[<]<-]>>.>---.+++++++..+++.>>.<-.<.+++.------.--------.>>+.>++.</textarea>
+<br><button id="run">Run</button>
+<pre id="output"></pre>
+
+<script>
+    function runBrainfuck(code) {
+        const memory = new Uint8Array(30000);
+        let ptr = 0;
+        let pc = 0;
+        let output = "";
+        const loopStack = [];
+
+        while (pc < code.length) {
+            const cmd = code[pc];
+            switch (cmd) {
+                case '>': ptr++; break;
+                case '<': ptr--; break;
+                case '+': memory[ptr]++; break;
+                case '-': memory[ptr]--; break;
+                case '.':
+                    const c = memory[ptr];
+                    if (c === 10 || c === 13) {
+                        // Skip newline/carriage return (common in Hello World programs)
+                    } else if (c >= 32 && c <= 126) {
+                        output += String.fromCharCode(c);
+                    } else {
+                        output += `<0x${c.toString(16).padStart(2, '0')}>`;
+                    }
+                    break;
+                case ',':
+                    const input = prompt("Input (one char):") || "\0";
+                    memory[ptr] = input.charCodeAt(0) & 0xFF;
+                    break;
+                case '[':
+                    if (memory[ptr] === 0) {
+                        let depth = 1;
+                        while (depth > 0 && ++pc < code.length) {
+                            if (code[pc] === '[') depth++;
+                            if (code[pc] === ']') depth--;
+                        }
+                        pc--;
+                    } else loopStack.push(pc);
+                    break;
+                case ']':
+                    if (memory[ptr] !== 0) pc = loopStack[loopStack.length - 1];
+                    else loopStack.pop();
+                    break;
+            }
+            pc++;
+        }
+        return output || "(no output)";
+    }
+
+    document.getElementById("run").onclick = () => {
+        const cleanCode = document.getElementById("code").value.replace(/[^+\-<>.,[\]]/g, "");
+        document.getElementById("output").textContent = runBrainfuck(cleanCode);
+    };
+</script>
+</body>
+</html>
