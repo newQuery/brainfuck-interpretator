@@ -8,8 +8,36 @@ A tiny, in-browser Brainfuck interpreter served via Docker.
 # Build image
 docker build -t brainfuck-web .
 
-# Run (open http://localhost:3000)
+# Run web interface (open http://localhost:3000)
 docker run -p 3000:3000 --rm brainfuck-web
+
+# Run interactive text-to-brainfuck translator
+docker run -it --rm brainfuck-web /app/brain.sh
+```
+
+## Interactive Text-to-Brainfuck Translator
+
+The `brain.sh` script provides an interactive way to convert text to brainfuck code:
+
+```shell
+docker run -it --rm brainfuck-web /app/brain.sh
+```
+
+It will prompt you to enter text, and then output the brainfuck code that would print that text.
+
+Example:
+```
+===================================
+Brainfuck Text-to-Code Translator
+===================================
+
+Enter text to convert to brainfuck:
+Hello
+```
+
+Output will be brainfuck code like:
+```
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++.+++++++.+++++++..+++.
 ```
 
 ## Write 'Hello World!'
